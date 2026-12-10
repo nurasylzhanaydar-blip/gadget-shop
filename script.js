@@ -105,10 +105,18 @@ document.addEventListener("click", e => {
   if (d.del) { delete cart[d.del]; saveCart(); }
 });
 
+// Тапсырыс серверге жіберілмейді (бекенд жоқ), сондықтан тізімді WhatsApp хабарламасына саламыз
+const SHOP_WHATSAPP = "77759869208";
 $("#checkout").addEventListener("click", () => {
-  cart = {};
-  saveCart();
-  toast("Тапсырыс қабылданды!");
+  const rows = Object.entries(cart)
+    .map(([id, qty]) => ({ p: products.find(x => x.id == id), qty }))
+    .filter(i => i.p);
+  if (rows.length === 0) return;
+  const total = rows.reduce((sum, i) => sum + i.p.price * i.qty, 0);
+  const lines = rows.map(i => `${i.p.name} × ${i.qty} = ${fmt(i.p.price * i.qty)}`);
+  const msg = "Сәлеметсіз бе! Тапсырыс беремін:\n" + lines.join("\n") + "\nБарлығы: " + fmt(total);
+  window.open(`https://wa.me/${SHOP_WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  toast("WhatsApp ашылды. Тапсырысты сол жерде растаңыз");
 });
 
 // ---------- Профиль ----------
